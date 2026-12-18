@@ -1,0 +1,18 @@
+# Compilers, virtual environments, and local verification
+.lake/
+*.olean
+*.ilean
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.verification/
+.DS_Store
+
+# Private scratch space for raw sources and agent traces
+cache/
+raw/
+*.parquet
+*.tar.gz
+*.traj.json
+*.log
