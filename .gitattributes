@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Several upstream digests and generated witnesses depend on exact bytes.
+*.csv -text
+*.json -text
+*.gz binary
+*.pdf binary

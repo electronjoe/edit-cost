@@ -1,0 +1,7 @@
+name = "edit-cost"
+version = "0.3.0"
+defaultTargets = ["EditCost"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "EditCost"
