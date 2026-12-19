@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this research software and identify the exact commit used in your study."
+title: "The Information Cost of Software Change"
+type: software
+authors:
+  - name: "edit-cost contributors"
+repository-code: "https://github.com/electronjoe/edit-cost"
+version: "0.3.0"
+abstract: "Lean proofs, simulations and empirical studies of how unresolved information, access to evidence and feedback affect the cost of making correct software changes."
+keywords:
+  - software engineering
+  - formal verification
+  - Lean
+  - decision trees
+  - software maintenance
