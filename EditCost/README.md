@@ -1,6 +1,6 @@
 # Lean proof guide
 
-From the project root, run `lake build` to compile or `python3 audit.py` to also check the public theorem inventory. The library entry point is [EditCost.lean](../EditCost.lean). Import a single file as in the following example.
+From the project root, run `lake build` to compile. Use `python3 verify.py --only lean` to also check the theorem inventory, audit axiom dependencies and replay the compiled proofs in a fresh Lean environment. The library entry point is [EditCost.lean](../EditCost.lean). Import a single file as in the following example.
 
 ```lean
 import EditCost.Accessibility.Switch

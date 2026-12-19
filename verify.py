@@ -1,4 +1,4 @@
-"""Rebuild the proofs and regenerate study outputs from checked-in inputs, offline."""
+"""Recheck the proofs, published files and study outputs from a checkout, offline."""
 import argparse
 import csv
 import hashlib
@@ -40,6 +40,21 @@ def run(cmd, folder, verbose):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_publications():
+    with (ROOT / 'verification' / 'publications.tsv').open() as f:
+        rows = list(csv.DictReader(f, delimiter='\t'))
+    paths = [str(p.relative_to(ROOT)) for folder in ['papers', 'literature', 'interactive']
+             for p in (ROOT / folder).iterdir() if p.suffix in {'.pdf', '.html'}]
+    if sorted(paths) != sorted(row['path'] for row in rows):
+        raise SystemExit('Publication manifest and files differ')
+    if {row['round'] for row in rows} != {'1', '2', '3'}:
+        raise SystemExit('Expected publications for three research rounds')
+    for row in rows:
+        if digest(ROOT / row['path']) != row['sha256']:
+            raise SystemExit('Changed publication: ' + row['path'])
+    print(f'Checked {len(rows)} published PDF and HTML files.')
 
 
 def read_manifest():
@@ -126,14 +141,18 @@ def main():
     if not __debug__:
         raise SystemExit('Run with Python assertions enabled.')
     parser = argparse.ArgumentParser(description=__doc__)
-    choices = ['lean', 'calculator', *STUDIES]
+    choices = ['publications', 'lean', 'calculator', *STUDIES]
     parser.add_argument('--only', nargs='+', choices=choices, help='run just these checks')
     parser.add_argument('--strict', action='store_true', help='require byte equality even for CSV floats')
     parser.add_argument('--verbose', action='store_true', help='show all study output')
     args = parser.parse_args()
     selected = args.only or choices
+    if 'publications' in selected:
+        check_publications()
     if 'lean' in selected:
         run([sys.executable, 'audit.py'], ROOT, True)
+        run(['lake', 'env', 'lean', '-DwarningAsError=true', '--run',
+             'verification/Replay.lean'], ROOT, True)
     if 'calculator' in selected:
         run(['node', 'interactive/check-calculator.js'], ROOT, True)
     keys = [study for study in STUDIES if study in selected]

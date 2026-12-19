@@ -44,13 +44,16 @@ python3 -m pip install -r requirements.txt
 python3 verify.py
 ```
 
-Once the dependencies are installed, verification is offline. It builds the Lean project, checks the theorem and axiom inventory, tests the calculator, checks the dataset hashes and regenerates the analysis outputs in an empty temporary directory populated only with code and inputs. For byte equality on every output, use `python3 verify.py --strict`. The default allows small floating-point differences in CSV files.
+Verification runs offline after installation. It builds the proofs, audits their axioms and rechecks the compiled declarations in a fresh Lean environment. It also checks the reports and datasets, tests the calculator and regenerates the analysis outputs from code and inputs alone.
+
+Use `python3 verify.py --strict` to require byte equality for all 59 outputs. The default allows small floating-point differences and equivalent CSV formatting. The [verification guide](verification/README.md#reproduce-one-round) gives the commands for each round.
 
 For a shorter run, choose one of these entry points.
 
 ```sh
 lake build
-python3 audit.py
+python3 verify.py --only lean
+python3 verify.py --only publications
 python3 verify.py --only compatibility landscapes
 python3 verify.py --only growth chain reliability
 python3 experiments/compatibility/choose_suite.py 18 0
