@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read the contract or try the patch?</title>
+<style>
+:root{--navy:#112f43;--teal:#00695f;--mint:#dff4ed;--dim:#47616f;--line:#cbdcdd;--gray:#f0f5f6;--copper:#a3441e;--paper:#f6f8f5;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--navy);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1152px;margin:0 auto;padding:30px 32px 42px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:var(--teal)}
+.eyebrow:before{content:"";display:inline-block;width:23px;height:3px;background:var(--teal);vertical-align:middle;margin:0 10px 3px 0}
+h1,h2,p{margin:0}
+h1{font:bold clamp(2rem,4.4vw,3.1rem)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:13px 0 10px}
+h2{font-size:18px;line-height:1.28;letter-spacing:-.02em;margin-bottom:5px}
+.lead{color:var(--dim);max-width:850px;font-size:16px;line-height:1.53}
+button,select,input{font:inherit;color:var(--navy);background:white;border:1px solid #a3babe;border-radius:7px;min-height:35px}
+button,select,input[type=checkbox]{cursor:pointer}
+button{font-size:13px;font-weight:650;padding:7px 13px}
+button:hover{border-color:var(--teal);background:#edf8f4}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e6a058;outline-offset:2px}
+input[type=number]{font-size:15px;width:71px;padding:5px 3px 5px 7px;font-weight:600}
+input[type=number]:invalid{outline:2px solid var(--copper)}
+input[type=checkbox]{display:block;min-height:0;width:18px;height:18px;margin:0;accent-color:var(--teal);flex-shrink:0}
+select{padding:5px 21px 5px 8px;font-size:13px;font-weight:650}
+:disabled{opacity:.5;cursor:default}
+small,.small,footer{display:block;color:var(--dim);font-size:13px;line-height:1.5}
+strong{font-weight:720}
+.summary{margin:20px 0 16px;border-radius:15px;overflow:hidden;background:var(--navy);color:white;display:grid;grid-template-columns:1.1fr 1fr 1fr}
+.metric{padding:18px 24px;display:grid;gap:1px;min-width:0}
+.metric:first-child{background:var(--teal)}
+.metric:nth-child(3){border-left:1px solid #355365}
+.metric span{font-size:13px;font-weight:600;color:#ddeeed}
+.metric strong{font-size:34px;line-height:1.23;letter-spacing:-.03em;overflow-wrap:anywhere}
+.metric small{color:#d9e9ee;font-size:13px}
+.metric:first-child small{color:#d6f3e9}
+.verdict{grid-column:1/-1;padding:14px 22px;background:var(--mint);color:var(--teal);font-size:14px;line-height:1.52}
+.verdict strong{color:#004e47}
+.controls,.results{display:grid;gap:16px;grid-template-columns:1.08fr 1fr}
+.panel{background:var(--white);border-radius:14px;border:1px solid var(--line);padding:20px;min-width:0}
+.panel h2 span{font-size:13px;color:var(--teal);font-weight:750;margin-right:8px}
+.setting{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.setting label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:13px}
+.stack{margin-top:13px}
+.job{background:var(--gray);border-radius:10px;padding:10px 13px;margin-top:10px}
+.job .setting{margin-bottom:7px}
+.job select{min-height:30px;padding:3px 8px}
+.jobTitle{font-size:13px;font-weight:750}
+.jobTitle b{color:var(--teal);font-variant-numeric:tabular-nums}
+.line{display:grid;align-items:center;grid-template-columns:1fr 76px 63px 48px;gap:4px;text-align:center;padding:4px 0;font-size:14px}
+.line span:first-child{text-align:left;display:flex;align-items:center;gap:7px}
+.line input{justify-self:center}
+.line b{display:inline-flex;height:22px;width:22px;border-radius:5px;font-size:12px;align-items:center;justify-content:center;background:white;border:1px solid var(--line);color:var(--teal);flex-shrink:0}
+.line.head{font-size:11px;font-weight:650;color:var(--dim);padding:0 0 3px}
+.line output{font-weight:700}
+hr{height:1px;background:var(--line);border:0;margin:16px 0 12px}
+.read{display:grid;grid-template-columns:minmax(98px,1fr) auto minmax(58px,70px);gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #e6edee}
+.read>label{font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:610}
+.read .scope{display:flex;align-items:center;gap:4px}
+.read .scope button{padding:0;width:34px;height:35px;color:var(--dim);border-color:#bdcccf}
+.scope button[aria-pressed=true]{background:var(--mint);color:var(--teal);border:1.5px solid var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+.read.head{font-size:11px;font-weight:660;color:var(--dim);padding:12px 0 5px}
+.read.head .scope{width:148px;justify-content:center}
+.read>input{width:100%;justify-self:end}
+.math{padding:13px 14px;border-radius:9px;background:#f3f7f7;margin-top:15px;color:var(--dim);font-size:13px}
+.math strong{color:var(--navy);font-size:14px;display:block}
+.callout{color:var(--copper);margin-top:12px;font-size:13px}
+.results{margin-top:16px;grid-template-columns:1.55fr 1fr;align-items:start}
+.table{width:100%;text-align:right;border-spacing:0;font-size:13px}
+.table caption{text-align:left;color:var(--dim);font-size:13px;padding:2px 0 9px}
+.table th,.table td{padding:7px 8px;border-bottom:1px solid #e4ebeb}
+.table tr:last-child td{border-bottom:0}
+.table th{font-size:11px;color:var(--dim);line-height:1.3;padding-bottom:9px}
+.table td:first-child,.table th:first-child{text-align:left}
+.table td:last-child{font-weight:730}
+.winner td{background:var(--mint);color:#005249;font-weight:680}
+.badge{display:inline-block;background:var(--teal);color:white;padding:1px 5px;border-radius:4px;font-size:10px;margin-left:6px;vertical-align:middle}
+table .cheap{color:var(--teal)}
+#break{border-left:3px solid var(--teal);padding:2px 0 2px 12px;margin-top:14px;font-size:14px}
+details{padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details p{margin-top:11px;max-width:890px;color:var(--dim)}
+code{font-size:13px;overflow-wrap:anywhere}
+footer{margin-top:18px}
+.invalid{display:none;color:var(--copper);font-weight:650;font-size:13px;margin-top:8px}
+.invalid.show{display:block}
+@media(max-width:965px){
+main{padding:22px 16px}
+.panel{padding:16px}
+.metric{padding:15px}
+.line{grid-template-columns:1fr 65px 47px 40px;font-size:13px}
+.line input[type=number]{width:63px}
+.read{gap:6px}
+.read .scope button{width:30px}
+.read.head .scope{width:132px}
+}
+@media(max-width:825px){
+main{max-width:670px}
+.controls,.results{grid-template-columns:1fr}
+.results{gap:14px}
+.metric{padding:13px}
+.metric small{font-size:12px}
+.line{grid-template-columns:1fr 74px 58px 47px}
+.read .scope button{width:36px;height:38px}
+.read.head .scope{width:156px}
+select,input[type=number]{font-size:16px}
+.job select{font-size:14px}
+}
+@media(max-width:490px){
+main{padding:14px 12px 28px}
+.eyebrow{font-size:10px;letter-spacing:.09em}
+.eyebrow:before{width:14px;margin-right:7px}
+h1{font-size:31px}
+.lead{font-size:14px}
+.summary{margin:15px 0 12px;grid-template-columns:1fr 1fr}
+.metric{padding:11px 14px}
+.metric:first-child{grid-column:1/-1;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.metric:first-child strong{grid-column:2;grid-row:1/3}
+.metric span{font-size:12px}
+.metric strong{font-size:27px}
+.metric:first-child strong{font-size:34px}
+.metric small{font-size:11.5px}
+.verdict{padding:12px 14px;font-size:13px}
+.panel{padding:13px}
+.job{padding:9px}
+.line{grid-template-columns:1fr 60px 44px 34px;gap:3px;font-size:12.5px}
+.line span:first-child{gap:4px}
+.line input[type=number]{width:58px}
+.line b{width:19px}
+.line.head{font-size:10px}
+.job select{font-size:13px;min-height:35px;padding:3px}
+.read{grid-template-columns:1fr auto 61px;gap:5px}
+.read .scope{gap:3px}
+.read .scope button{width:29px;height:35px;font-size:12px}
+.read.head .scope{width:125px}
+.read label{font-size:12px;gap:5px}
+.table{font-size:12px}
+.table td,.table th{padding:7px 4px}
+.table th{font-size:10px}
+.setting{gap:7px}
+.setting label{font-size:12px}
+#outer{min-height:37px;font-size:14px}
+}
+@media(max-width:355px){
+.read{grid-template-columns:1fr 64px}
+.read .scope{grid-column:1;grid-row:2}
+.read input{grid-column:2;grid-row:2}
+.read.head .scope{display:none}
+.line span:first-child{line-height:1.2}
+.line{grid-template-columns:1fr 56px 40px 30px}
+}
+@media print{
+main{max-width:100%;padding:0}
+body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.panel,.summary{break-inside:avoid}
+#reset{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">Edit cost &nbsp; / &nbsp; Decision lab</div><button type="button" id="reset">Reset example</button></header>
+<h1>Read the contract or try the patch?</h1>
+<p class="lead">Add a file format while keeping old readers and writers compatible. Four choices remain uncertain. A contract reveals the right values. A rejected patch tells you where to try again. The cost units are illustrative.</p>
+<section class="summary" aria-label="Worst-case cost comparison" aria-live="polite">
+<div class="metric"><span>Lowest worst-case cost</span><strong id="best">—</strong><small id="bestInfo"></small></div>
+<div class="metric"><span>Skip all reads</span><strong id="skip">—</strong><small id="skipInfo"></small></div>
+<div class="metric"><span>Greedy reads</span><strong id="greedy">—</strong><small id="greedyInfo"></small></div>
+<div class="verdict" id="verdict"></div>
+</section>
+<p class="invalid" id="warning" role="alert">Enter whole numbers within the limits listed under Assumptions. Results retain the last valid settings.</p>
+<div class="controls">
+<section class="panel">
+<h2><span>01</span> How does validation respond?</h2>
+<p class="small">A job can report its first wrong choice or all wrong choices. The validator can return one failing job or both.</p>
+<div class="setting stack"><label for="outer">Across jobs
+<select id="outer"><option value="max">Both reports</option><option value="sum">First failure</option></select></label>
+<label for="submission">Cost per try <input id="submission" type="number" min="1" max="1000" value="1" step="1" required></label></div>
+<div id="jobs"></div>
+<p class="small stack">Options are the remaining possible values. Check <b>Fix</b> if a failure gives the correct value. The last column counts worst-case rejections for that choice alone, before reading.</p>
+</section>
+<section class="panel">
+<h2><span>02</span> Which sources are available?</h2>
+<p class="small">Enable a source, choose the facts it settles and set its price. Dark underlines mark selected facts. Each fact can be learned just once, even when sources overlap.</p>
+<div class="read head"><span>Available</span><span class="scope">Facts disclosed</span><span>Price</span></div>
+<div id="docs"></div>
+<div class="math" id="formula"></div>
+<div class="callout" id="lesson"></div>
+</section>
+</div>
+<div class="results">
+<section class="panel">
+<h2><span>03</span> Compare every reading plan</h2>
+<table class="table">
+<caption>All totals include the final successful try. Ties favor fewer reads.</caption>
+<thead><tr><th scope="col">Read first</th><th scope="col">Read cost</th><th scope="col">Tries</th><th scope="col">Total cost</th></tr></thead>
+<tbody id="plans"></tbody>
+</table>
+</section>
+<section class="panel">
+<h2><span>04</span> Would better feedback pay?</h2>
+<p class="small">Suppose the validator could supply every missing fix when it reports a failure. Keep the same reporting order and price per try. Recompute the best reads for each task.</p>
+<div class="setting stack"><label for="setup">One-time cost <input type="number" id="setup" min="0" max="99999" required value="40"></label><label for="tasks">Tasks <input type="number" id="tasks" min="1" max="999" required value="5"></label></div>
+<div id="break"></div>
+<p class="small stack">Each task has the same options and prices with fresh unknown values. No evidence carries over. This comparison uses worst-case budgets throughout.</p>
+</section>
+</div>
+<details>
+<summary>Why the calculation works</summary>
+<p>Each leaf contributes one fewer rejection than its number of options. A read sets its contribution to zero. A corrective message caps it at one. A serial validator adds its children’s rejection counts. A simultaneous validator takes the larger count. Add one successful try at the root, multiply by the submission price and add the selected reading costs.</p>
+<p>The lab examines every subset of available documents. Reads here are always available at fixed prices. Their order does not change their disclosures. The greedy rule starts empty and buys the single source with the greatest immediate cost decrease, stopping when none helps. Ties use the listed order.</p>
+<p>For these assumptions, adapting later reads to failure messages cannot improve the best guaranteed budget. A resisting but truthful reply can preserve all but one unit of remaining rejection cost for every future set of reads at once. Any guaranteed adaptive strategy therefore has a path at least as expensive as a fixed reading plan followed by submissions. The optimal plan can read everything on its chosen list up front.</p>
+<p>In the companion Lean development, see <code>BundleTree.optimum</code> and <code>BundleTree.complementary</code>. <code>BundlePrices.myopic_gap</code> proves a related family where greedy selection can cost arbitrarily more than the optimum. This browser implementation is a numerical illustration.</p>
+</details>
+<details>
+<summary>Assumptions, limits and input ranges</summary>
+<p>Each hidden value is fixed. Every combination is possible, and there is one correct complete patch. Truthful feedback always reports an incorrect choice when a patch fails. The first failure follows the displayed order. An editor can combine any choices and reuse all acquired information. Computation between actions is free.</p>
+<p>Partial clues, unreliable tests, multiple correct solutions, context limits and learning the location of a contract can change the answer. This calculator assigns no measured engineering times or model token counts. Pick one consistent cost unit for every price.</p>
+<p>Use whole numbers. Options and cost per try range from 1 to 1,000. Each reading price ranges from 0 to 1,000. Setup cost ranges from 0 to 99,999 and task count from 1 to 999.</p>
+</details>
+<footer>Illustrative costs only. All calculations run locally in this file.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['Blank field','Schema ID','Null marker','Time zone'];
+const docs=['Reader','Writer','Migration'];
+const defaults=[3,12,6], costs=[7,7,24], letters=['A','B','C','D'];
+const fmt=n=>n.toLocaleString('en-US');
+function makeControls(){
+  $('jobs').innerHTML=['Reader','Writer'].map((name,j)=>`
+  <div class="job">
+   <div class="setting"><span class="jobTitle">${name} job</span>
+    <select id="job${j}" aria-label="${name} feedback"><option value="sum">First failure</option><option value="max">All failures</option></select>
+   </div>
+   <div class="line head"><span>Choice</span><span>Options</span><span>Fix</span><span>Fails</span></div>
+   ${[2*j,2*j+1].map(i=>`<div class="line"><span><b>${letters[i]}</b>${names[i]}</span>
+   <input type="number" id="q${i}" aria-label="${names[i]} options" min="1" max="1000" required value="16">
+   <input type="checkbox" id="fix${i}" aria-label="Correct ${names[i]} on failure">
+   <output id="rank${i}" aria-label="${names[i]} maximum failures"></output></div>`).join('')}
+  </div>`).join('');
+  $('docs').innerHTML=docs.map((name,j)=>`<div class="read">
+    <label><input type="checkbox" id="available${j}" checked>${name}</label>
+    <div class="scope" role="group" aria-label="${name} disclosures">${letters.map((x,i)=>`<button type="button" id="d${j}${i}" data-fact="1" aria-label="${name} discloses ${names[i]}" aria-pressed="${!!(defaults[j]&(1<<i))}">${x}</button>`).join('')}</div>
+    <input type="number" id="price${j}" aria-label="${name} reading cost" min="0" max="1000" required value="${costs[j]}">
+  </div>`).join('');
+}
+function configuration(){
+  const read=id=>Number($(id).value);
+  return {q:names.map((_,i)=>read('q'+i)),fix:names.map((_,i)=>$('fix'+i).checked),
+    fee:read('submission'), modes:[$('job0').value,$('job1').value,$('outer').value],
+    sources:docs.map((name,j)=>({name,enabled:$('available'+j).checked,price:read('price'+j),
+      facts:letters.reduce((m,_,i)=>m|(($('d'+j+i).getAttribute('aria-pressed')==='true')<<i),0)}))};
+}
+function combine(mode,x,y){return mode==='sum'?x+y:Math.max(x,y)}
+function solve(c,upgrade=false){
+  const all=c.sources.filter(d=>d.enabled);
+  const ranks=c.q.map((v,i)=>upgrade||c.fix[i]?Number(v>1):v-1);
+  function plan(mask){
+    const used=all.filter((_,i)=>mask&(1<<i));
+    const read=used.reduce((sum,d)=>sum+d.price,0);
+    const known=used.reduce((m,d)=>m|d.facts,0);
+    const rem=ranks.map((x,i)=>known&(1<<i)?0:x);
+    const left=combine(c.modes[0],rem[0],rem[1]);
+    const right=combine(c.modes[1],rem[2],rem[3]);
+    const tries=1+combine(c.modes[2],left,right);
+    return {mask,used,read,known,rem,left,right,tries,total:read+c.fee*tries};
+  }
+  const plans=Array.from({length:1<<all.length},(_,m)=>plan(m));
+  const skip=plans[0];
+  let greedy=skip;
+  while(true){
+    let next=greedy;
+    for(let i=0;i<all.length;i++){
+      const test=plans[greedy.mask|(1<<i)];
+      if(test.total<next.total)next=test;
+    }
+    if(next.mask===greedy.mask)break;
+    greedy=next;
+  }
+  plans.sort((a,b)=>a.total-b.total||a.used.length-b.used.length||a.mask-b.mask);
+  return {plans,best:plans[0],skip,greedy,ranks};
+}
+const title=p=>p.used.length?p.used.map(d=>d.name).join(' + '):'None';
+const tries=n=>fmt(n)+(n===1?' try':' tries');
+function draw(){
+  docs.forEach((_,j)=>{
+    const disable=!$('available'+j).checked;
+    letters.forEach((_,i)=>$('d'+j+i).disabled=disable);
+    $('price'+j).disabled=disable;
+  });
+  const bad=!!document.querySelector('input:invalid');
+  $('warning').classList.toggle('show',bad);
+  if(bad)return;
+  const c=configuration();
+  const {best,skip,greedy,plans,ranks}=solve(c);
+  ranks.forEach((r,i)=>$('rank'+i).textContent=fmt(r));
+  $('best').textContent=fmt(best.total);
+  $('bestInfo').textContent=fmt(best.read)+' reading + '+fmt(c.fee*best.tries)+' submitting';
+  $('skip').textContent=fmt(skip.total);
+  $('skipInfo').textContent=tries(skip.tries);
+  $('greedy').textContent=fmt(greedy.total);
+  $('greedyInfo').textContent=greedy.used.length?title(greedy):'No reads chosen';
+  const recommendation=best.used.length?'Consult '+best.used.map(d=>d.name).join(' and ')+' first.':'Go straight to submissions.';
+  const gain=skip.total-best.total;
+  const delta=greedy.total-best.total;
+  $('verdict').innerHTML='<strong>'+recommendation+'</strong> '+(gain?'Save '+fmt(gain)+' cost units versus skipping reads. ':'No available reading plan lowers the guaranteed cost. ')+(delta?'Greedy selection spends '+fmt(delta)+' extra.':'The greedy rule reaches the same cost.');
+  const op=c.modes[2]==='sum'?'sum':'max';
+  const calc=(p)=>op==='sum'?fmt(p.left)+' + '+fmt(p.right):'max('+fmt(p.left)+', '+fmt(p.right)+')';
+  $('formula').innerHTML='<strong>Reader and writer rejections</strong>Before reading, '+calc(skip)+' + 1 = '+tries(skip.tries)+'.<br>With the best plan, '+calc(best)+' + 1 = '+tries(best.tries)+'.<strong style="margin-top:7px">'+fmt(best.read)+' + '+fmt(best.tries)+' × '+fmt(c.fee)+' = '+fmt(best.total)+'</strong>Reading + tries × cost per try';
+  const singles=plans.filter(p=>p.used.length===1);
+  if(delta>0 && greedy===skip && best.used.length>1){
+    $('lesson').textContent='Greedy selection stops because no single source pays for itself. The cheapest one-source plan costs '+fmt(singles[0].total)+'. Reading '+best.used.length+' sources together brings the cost down to '+fmt(best.total)+'.';
+  }else if(delta>0){
+    $('lesson').textContent='The largest immediate saving leads to a more expensive final plan. Compare the combinations below.';
+  }else{
+    $('lesson').textContent='The greedy rule adds a source only when that one read immediately reduces total cost. Try changing the across-job reporting rule.';
+  }
+  $('plans').innerHTML=plans.map(p=>`<tr class="${p===best?'winner':''}"><td>${title(p)}${p===best?'<span class="badge">Best</span>':''}</td><td>${fmt(p.read)}</td><td>${fmt(p.tries)}</td><td>${fmt(p.total)}</td></tr>`).join('');
+  const better=solve(c,true).best;
+  const saving=best.total-better.total;
+  const setup=Number($('setup').value),tasks=Number($('tasks').value);
+  const balance=tasks*saving-setup;
+  const times=saving?Math.ceil(setup/saving):0;
+  $('break').innerHTML='<strong>'+fmt(best.total)+' → '+fmt(better.total)+' per task</strong><br>'+
+   (saving? (setup?'Cover setup after '+fmt(times)+' task'+(times===1?'':'s')+'. ':'No setup charge. '):'No per-task savings. ')+
+   'Over '+fmt(tasks)+' task'+(tasks===1?'':'s')+', '+(balance>0?'save '+fmt(balance):balance<0?'spend '+fmt(-balance)+' extra':'break even')+'.';
+}
+makeControls();
+document.addEventListener('input',draw);
+document.addEventListener('change',draw);
+document.addEventListener('click',e=>{
+  if(!e.target.hasAttribute('data-fact'))return;
+  e.target.setAttribute('aria-pressed',String(e.target.getAttribute('aria-pressed')!=='true'));draw();
+});
+$('reset').addEventListener('click',()=>{
+  makeControls();$('submission').value=1;$('outer').value='max';$('setup').value=40;$('tasks').value=5;draw();
+});
+draw();
+</script>
+</body>
+</html>

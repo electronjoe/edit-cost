@@ -1,0 +1,12 @@
+# Analysis design
+
+Recorded after checking schema, aggregate panel totals and the distribution of file counts, before comparing the outcomes by any predictor. This is an exploratory analysis, without external preregistration.
+
+- Analyze one task at a time with equal weights for the same 11 public configurations. Effort proxy is mean log(1 + recorded model calls) across all attempts, including unsuccessful attempts. Report benchmark resolution separately. Retain high-cost runs. No exchangeability assumption for configurations within a task.
+- Use the earliest benchmark base in each project and version string, ordered by issue time then ID, as a shared snapshot. Infer an unweighted static production Python import graph from that tree. This is an approximation to the relevant source. File names, comments and code tokens can be used to localize from issue text. No solution or test patch used to rank files.
+- Compare predictors on held-out entire repositories. Base predictors are log issue words and log module count, also show size alone and words alone. Add search concentration and graph reach for the highest ranked module. Separately, allow hindsight localization via human patch paths, its number of files and its changed lines. Report error, including equal-project and equal-task weighting. Avoid interpreting oracle predictors as usable forecasts.
+- Within a project-version snapshot, no difference in effort can be explained by snapshot size alone. Compare hard and easy localization by issue-to-patch search rank within single-file, single-hunk changes. Check controls for issue length and logged patch volume. Quantify variation across repositories, report uncertainty from clustered resampling, leave-one-repository-out sensitivity and limits of the observational design. Subsequent contrasts are exploratory.
+
+## Later exploratory feature sample
+
+After the initial repair analysis I added a feature-specific panel and two token-based estimates. These are exploratory, with no independent confirmation. I used all available per-feature base commits and the upstream task description. The 25-project source-directory map was selected by examining path layouts including the reference path prefixes. It is a one-time project map. The ranking and rare-term counts use no task-specific reference path. The search proxy is a greedy cover of distinct lowercased issue tokens found in one through five source modules. Single-file tokens force a particular source into any lexical cover. Neither proxy demonstrates semantic necessity.
