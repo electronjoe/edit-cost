@@ -1,0 +1,7 @@
+panel,outcome,L_minus_B,C_minus_T,T_minus_B,C_minus_L,interaction
+Verified,success_pct,17,8.9,33,24.9,-8.1
+Verified,steps,-18.2,2.6,-20.4,0.4,20.8
+Verified,usd,-1.34,-0.05,-0.94,0.35,1.29
+Pro-Python,success_pct,6,26.0,34,54.0,20.0
+Pro-Python,steps,-6.6,5.6,-20.2,-8.0,12.2
+Pro-Python,usd,-0.03,0.34,-0.29,0.08,0.37

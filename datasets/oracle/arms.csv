@@ -1,0 +1,9 @@
+panel,model,filtered_tasks,arm,success_pct,steps,usd
+Verified,GPT-4o,459,B,23,51.8,2.18
+Verified,GPT-4o,459,L,40,33.6,0.84
+Verified,GPT-4o,459,T,56,31.4,1.24
+Verified,GPT-4o,459,C,64.9,34.0,1.19
+Pro-Python,GPT-5,220,B,20,46.4,0.85
+Pro-Python,GPT-5,220,L,26,39.8,0.82
+Pro-Python,GPT-5,220,T,54,26.2,0.56
+Pro-Python,GPT-5,220,C,80.0,31.8,0.90

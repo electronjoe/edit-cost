@@ -1,0 +1,97 @@
+{
+  "probes": 163,
+  "mutants": 241,
+  "unchanged": 124,
+  "exceptional": 37,
+  "primary": {
+    "detectable": 80,
+    "patterns": 55,
+    "minimal_patterns": 22,
+    "minimum": 17,
+    "optimal_suites": 16281216,
+    "mandatory": [
+      60,
+      64,
+      135,
+      138,
+      147
+    ],
+    "greedy": [
+      60,
+      63,
+      71,
+      124,
+      139,
+      136,
+      17,
+      135,
+      138,
+      147,
+      3,
+      42,
+      152,
+      22,
+      32,
+      45,
+      64,
+      74
+    ],
+    "balanced_hits": 41,
+    "uniform_hits": 46.73789621647641,
+    "never_selected": 80
+  },
+  "including_exceptions": {
+    "detectable": 117,
+    "patterns": 73,
+    "minimal_patterns": 22,
+    "minimum": 17,
+    "optimal_suites": 16281216,
+    "mandatory": [
+      60,
+      64,
+      135,
+      138,
+      147
+    ],
+    "greedy": [
+      17,
+      60,
+      63,
+      71,
+      124,
+      139,
+      136,
+      138,
+      135,
+      147,
+      3,
+      42,
+      152,
+      22,
+      32,
+      45,
+      64,
+      74
+    ],
+    "balanced_hits": 73,
+    "uniform_hits": 81.80070827866375
+  },
+  "augmented": {
+    "differing_versions": [
+      "20.9",
+      "21.3",
+      "22.0",
+      "23.2"
+    ],
+    "minimum": 18,
+    "optimal_suites": 16281216,
+    "mandatory": [
+      60,
+      64,
+      75,
+      135,
+      138,
+      147
+    ]
+  }
+}
